@@ -1,5 +1,5 @@
 ARG BASE_IMAGE_REF="ghcr.io/projectbluefin/dakota:stable@sha256:648cb3bc19c8cb762a2b09dc0856a945e0ecc5cfd624e9066bef4e8553ceae30"
-ARG CHROME_BUILDER_REF="registry.fedoraproject.org/fedora:46@sha256:950a7810b2867da41dec294aa7b48705adcfe8852212054070abb964f083ecc8"
+ARG CHROME_BUILDER_REF="registry.fedoraproject.org/fedora:46@sha256:27b8bd35f7533b8bc73e111cc22051b53de64d3bb52db5e39612a71110f306b2"
 ARG DOCKER_BIN_REF="docker.io/library/docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679"
 
 FROM ${CHROME_BUILDER_REF} AS google-chrome
