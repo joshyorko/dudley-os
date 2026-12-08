@@ -35,9 +35,9 @@ jobs:
         # image on non-NVIDIA hardware, so both tags are one release contract.
         include:
           - tag: dakota
-            base_image_ref: "ghcr.io/projectbluefin/dakota:stable@sha256:648cb3bc19c8cb762a2b09dc0856a945e0ecc5cfd624e9066bef4e8553ceae30"
+            base_image_ref: "ghcr.io/projectbluefin/dakota:stable@sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c"
           - tag: dakota-nvidia
-            base_image_ref: "ghcr.io/projectbluefin/dakota-nvidia:stable@sha256:a480fc89ee3177acb086a8cea683bf8c76c44e8c989d98cb8c36a7d73b04550d"
+            base_image_ref: "ghcr.io/projectbluefin/dakota-nvidia:stable@sha256:587f3ca08080c0612f363c541e179e73980b9158fc12947ede7dcacc5b98b336"
     permissions:
       contents: read
       packages: write
