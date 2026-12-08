@@ -82,8 +82,9 @@ claims of validation by the image build:
 - Opt in to `ujust setup-virtualization`; verify a VM and the default NAT
   network, then disable and re-enable activation without losing VM data.
 - Check Ghostty, Zsh, terminal and desktop shortcuts, and user setup hooks.
-- Inspect `ujust --list` for duplicate or missing recipes; test manual update
-  and automatic update toggling, bootc, system/user Flatpaks and Homebrew.
+- Inspect the recipe imports and `ujust --show` output for unintended
+  shadowing or missing recipes; test manual update and automatic update
+  toggling, bootc, system/user Flatpaks and Homebrew.
   The shared update override's Dakota Homebrew path is a known follow-up.
 - Separately qualify boot, update and rollback on CPU and NVIDIA hardware
   before relying on Dakota as a daily driver.
