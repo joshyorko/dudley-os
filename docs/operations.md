@@ -64,7 +64,7 @@ Explicitly enroll the current user in the Docker group, then start a new login
 session. Docker group membership grants root-equivalent access:
 
 ```bash
-ujust dx-group
+ujust dudley-docker-group
 ```
 
 Podman remains the native engine supplied by Dakota. Dudley does not install or

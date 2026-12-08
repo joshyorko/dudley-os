@@ -7,9 +7,6 @@ trap 'rm -rf "${TMP_DIR}"' EXIT
 
 install -d "${TMP_DIR}/shared" "${TMP_DIR}/dudley"
 cat > "${TMP_DIR}/shared/60-custom.just" <<'EOF'
-set allow-duplicate-recipes
-dx-group:
-    @echo upstream-no-op
 import? "60-dudley.just"
 EOF
 cat > "${TMP_DIR}/dudley/60-dudley.just" <<'EOF'
@@ -22,6 +19,16 @@ EOF
     "${TMP_DIR}/dudley" \
     "${ROOT_DIR}/custom/ujust" \
     "${TMP_DIR}/just"
+
+cat > "${TMP_DIR}/just/system.just" <<'EOF'
+dx-group:
+    @echo upstream-no-op
+EOF
+cat > "${TMP_DIR}/just/00-entry.just" <<'EOF'
+set allow-duplicate-recipes
+import "system.just"
+import "60-custom.just"
+EOF
 
 just --justfile "${TMP_DIR}/just/60-custom.just" --list > "${TMP_DIR}/just-list"
 grep -Fq 'dudley' "${TMP_DIR}/just-list"
@@ -68,13 +75,13 @@ EOF
 chmod +x "${TMP_DIR}/ujust-bin/gum" "${TMP_DIR}/ujust-bin/sudo"
 DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
 PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
-    just --justfile "${TMP_DIR}/just/60-custom.just" dx-group
+    just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group
 grep -Fxq "/usr/sbin/usermod -aG docker $(id -un)" "${TMP_DIR}/sudo.log"
 rm "${TMP_DIR}/sudo.log"
 DUDLEY_GUM_STATUS=1 \
 DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
 PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
-    just --justfile "${TMP_DIR}/just/60-custom.just" dx-group
+    just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group
 test ! -e "${TMP_DIR}/sudo.log"
 
 for contract in \

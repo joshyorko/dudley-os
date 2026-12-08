@@ -5,10 +5,10 @@ dudley-dakota:
     #!/usr/bin/env bash
     set -euo pipefail
     ujust dudley
-    echo "Run 'ujust dx-group', then log out and back in, to enable non-root Docker access."
+    echo "Run 'ujust dudley-docker-group', then log out and back in, to enable non-root Docker access."
 
 [group('System')]
-dx-group:
+dudley-docker-group:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "Docker group membership grants root-equivalent access."
