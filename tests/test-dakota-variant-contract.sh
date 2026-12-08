@@ -7,6 +7,9 @@ trap 'rm -rf "${TMP_DIR}"' EXIT
 
 install -d "${TMP_DIR}/shared" "${TMP_DIR}/dudley"
 cat > "${TMP_DIR}/shared/60-custom.just" <<'EOF'
+set allow-duplicate-recipes
+dx-group:
+    @echo upstream-no-op
 import? "60-dudley.just"
 EOF
 cat > "${TMP_DIR}/dudley/60-dudley.just" <<'EOF'
@@ -53,6 +56,26 @@ fi
 test "$(cat "${TMP_DIR}/ujust.log")" = 'dudley'
 test "$(cat "${TMP_DIR}/dakota-home/.zshrc")" = '# Dakota user configuration'
 test ! -e "${TMP_DIR}/brew.log"
+
+cat > "${TMP_DIR}/ujust-bin/gum" <<'EOF'
+#!/usr/bin/env bash
+exit "${DUDLEY_GUM_STATUS:-0}"
+EOF
+cat > "${TMP_DIR}/ujust-bin/sudo" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${DUDLEY_SUDO_LOG}"
+EOF
+chmod +x "${TMP_DIR}/ujust-bin/gum" "${TMP_DIR}/ujust-bin/sudo"
+DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
+PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
+    just --justfile "${TMP_DIR}/just/60-custom.just" dx-group
+grep -Fxq "/usr/sbin/usermod -aG docker $(id -un)" "${TMP_DIR}/sudo.log"
+rm "${TMP_DIR}/sudo.log"
+DUDLEY_GUM_STATUS=1 \
+DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
+PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
+    just --justfile "${TMP_DIR}/just/60-custom.just" dx-group
+test ! -e "${TMP_DIR}/sudo.log"
 
 for contract in \
     'install-default-apps|dudley' \
@@ -239,7 +262,8 @@ grep -Fq 'shell-integration = zsh' custom/dakota/etc/ghostty/config
 install -d \
     "${TMP_DIR}/chrome-source/opt/google/chrome" \
     "${TMP_DIR}/chrome-source/usr/share/applications" \
-    "${TMP_DIR}/chrome-source/usr/bin"
+    "${TMP_DIR}/chrome-source/usr/bin" \
+    "${TMP_DIR}/chrome-root/usr/bin"
 cat > "${TMP_DIR}/chrome-source/opt/google/chrome/google-chrome" <<'EOF'
 #!/usr/bin/env bash
 echo native-chrome
@@ -254,10 +278,11 @@ for size in 16 24 32 48 64 128 256; do
     printf 'chrome-icon-%s\n' "${size}" > \
         "${TMP_DIR}/chrome-source/opt/google/chrome/product_logo_${size}.png"
 done
-for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings; do
-    printf '%s\n' '#!/usr/bin/env bash' 'exit 0' > \
+for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings xdg-open xdg-email; do
+    printf '%s\n' 'staged-copy' > \
         "${TMP_DIR}/chrome-source/usr/bin/${command}"
     chmod +x "${TMP_DIR}/chrome-source/usr/bin/${command}"
+    printf '%s\n' "upstream-${command}" > "${TMP_DIR}/chrome-root/usr/bin/${command}"
 done
 
 install -d "${TMP_DIR}/chrome-bin"
@@ -284,8 +309,8 @@ for size in 16 24 32 48 64 128 256; do
     grep -Fxq "chrome-icon-${size}" \
         "${TMP_DIR}/chrome-root/usr/share/icons/hicolor/${size}x${size}/apps/google-chrome.png"
 done
-for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings; do
-    test -x "${TMP_DIR}/chrome-root/usr/bin/${command}"
+for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings xdg-open xdg-email; do
+    grep -Fxq "upstream-${command}" "${TMP_DIR}/chrome-root/usr/bin/${command}"
 done
 grep -Fxq -- \
     "-f -t ${TMP_DIR}/chrome-root/usr/share/icons/hicolor" \
@@ -298,6 +323,11 @@ if [[ ! -x build/10-dakota.sh ]]; then
 fi
 
 grep -Eq '^ARG BASE_IMAGE_REF="ghcr\.io/projectbluefin/dakota:stable@sha256:[a-f0-9]{64}"$' Containerfile.dakota
+if sed -n '/^FROM .* AS google-chrome$/,/^FROM .* AS review-runtime$/p' Containerfile.dakota \
+    | grep -Eq 'xdg-utils|xdg-desktop-menu|xdg-icon-resource|xdg-mime|xdg-settings'; then
+    echo 'FAIL: Chrome builder must not stage Fedora xdg utilities' >&2
+    exit 1
+fi
 grep -Fq '/ctx/build/10-dakota.sh' Containerfile.dakota
 grep -Fq 'RUN bootc container lint' Containerfile.dakota
 grep -Fxq 'ARG VSCODE_REFRESH_TOKEN' Containerfile.dakota

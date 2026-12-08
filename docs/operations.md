@@ -60,8 +60,8 @@ removes the obsolete
 `DOCKER_HOST` from the user manager. Restart existing terminals and agent
 processes after upgrading so they inherit the corrected environment.
 
-Enroll the logged-in administrator in Dakota's existing development groups,
-then start a new login session:
+Explicitly enroll the current user in the Docker group, then start a new login
+session. Docker group membership grants root-equivalent access:
 
 ```bash
 ujust dx-group
@@ -69,6 +69,24 @@ ujust dx-group
 
 Podman remains the native engine supplied by Dakota. Dudley does not install or
 redirect it through Homebrew.
+
+### Dakota VM/device qualification checklist
+
+These are manual checks on a disposable VM or suitable test device, not
+claims of validation by the image build:
+
+- Launch Chrome from the desktop, set it as default, and open HTTP/HTTPS and
+  MIME associations through the desktop and portal URL handlers.
+- After explicit group enrollment and a new login, test non-root Docker,
+  Compose and Buildx, and container networking with firewalld enabled.
+- Opt in to `ujust setup-virtualization`; verify a VM and the default NAT
+  network, then disable and re-enable activation without losing VM data.
+- Check Ghostty, Zsh, terminal and desktop shortcuts, and user setup hooks.
+- Inspect `ujust --list` for duplicate or missing recipes; test manual update
+  and automatic update toggling, bootc, system/user Flatpaks and Homebrew.
+  The shared update override's Dakota Homebrew path is a known follow-up.
+- Separately qualify boot, update and rollback on CPU and NVIDIA hardware
+  before relying on Dakota as a daily driver.
 
 Install Dudley's complete curated Homebrew profile, including the stable
 Hauler cask and Josh's default tools:

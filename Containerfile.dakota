@@ -3,7 +3,7 @@ ARG CHROME_BUILDER_REF="registry.fedoraproject.org/fedora:46@sha256:349403620f6a
 ARG DOCKER_BIN_REF="docker.io/library/docker:29-dind@sha256:637dfe00c0d4978768f4037864ecf8cb35f7a7ca6125f588fda21846f324141f"
 
 FROM ${CHROME_BUILDER_REF} AS google-chrome
-RUN dnf install -y cpio curl rpm xdg-utils && \
+RUN dnf install -y cpio curl rpm && \
     curl -fsSL -o /tmp/google-linux-signing-key.pub \
         https://dl.google.com/linux/linux_signing_key.pub && \
     curl -fsSL -o /tmp/google-chrome.rpm \
@@ -13,10 +13,6 @@ RUN dnf install -y cpio curl rpm xdg-utils && \
     install -d -m 0755 /chrome-root && \
     cd /chrome-root && \
     rpm2cpio /tmp/google-chrome.rpm | cpio -idm --quiet && \
-    install -D -m 0755 /usr/bin/xdg-desktop-menu /chrome-root/usr/bin/xdg-desktop-menu && \
-    install -D -m 0755 /usr/bin/xdg-icon-resource /chrome-root/usr/bin/xdg-icon-resource && \
-    install -D -m 0755 /usr/bin/xdg-mime /chrome-root/usr/bin/xdg-mime && \
-    install -D -m 0755 /usr/bin/xdg-settings /chrome-root/usr/bin/xdg-settings && \
     test -x /chrome-root/opt/google/chrome/google-chrome && \
     rm -f /tmp/google-linux-signing-key.pub /tmp/google-chrome.rpm
 
@@ -73,7 +69,16 @@ ARG VSCODE_REFRESH_TOKEN
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
-    /ctx/build/10-dakota.sh
+    for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings xdg-open xdg-email; do \
+        test -x "/usr/bin/${command}" || exit 1; \
+    done && \
+    for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings; do \
+        "/usr/bin/${command}" --version || exit 1; \
+    done && \
+    sha256sum /usr/bin/xdg-desktop-menu /usr/bin/xdg-icon-resource \
+        /usr/bin/xdg-mime /usr/bin/xdg-settings /usr/bin/xdg-open /usr/bin/xdg-email > /tmp/xdg-utils.sha256 && \
+    /ctx/build/10-dakota.sh && \
+    sha256sum -c /tmp/xdg-utils.sha256
 
 RUN --mount=type=tmpfs,dst=/tmp \
     google-chrome --version && \
