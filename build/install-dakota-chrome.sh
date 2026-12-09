@@ -29,14 +29,6 @@ for relative_path in \
     fi
 done
 
-for command in xdg-desktop-menu xdg-icon-resource xdg-mime xdg-settings; do
-    if [[ -x "${source_root%/}/usr/bin/${command}" ]]; then
-        install -m 0755 \
-            "${source_root%/}/usr/bin/${command}" \
-            "${destination_root%/}/usr/bin/${command}"
-    fi
-done
-
 for size in 16 24 32 48 64 128 256; do
     install -D -m 0644 \
         "${chrome_source}/product_logo_${size}.png" \
