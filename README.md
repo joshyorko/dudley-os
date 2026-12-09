@@ -95,15 +95,15 @@ only the runtime files and keeps its package-manager-free assembly contract. Run
 `ujust dudley-dakota` once to initialize only Dudley's curated Homebrew profile,
 install the Dudley IDE bundle
 (including VS Code Insiders), and remove the obsolete Podman-backed
-`DOCKER_HOST` redirect. Then run `ujust dx-group` and start a new login session
-to enable non-root Docker access. Dakota applies Dudley's shared Ghostty size,
-font, theme, clipboard, URL, and shortcut defaults, then overlays its Zsh
-command and shell integration. Its clean-user command, Homebrew, MOTD, and
-terminal contracts are checked during every Dakota and Dakota NVIDIA build.
+`DOCKER_HOST` redirect. Then run `ujust dudley-docker-group` and start a new
+login session to enable non-root Docker access. Dakota applies Dudley's shared
+Ghostty size, font, theme, clipboard, URL, and shortcut defaults, then overlays
+its Zsh command and shell integration. Its clean-user command, Homebrew, MOTD,
+and terminal contracts are checked during every Dakota and Dakota NVIDIA build.
 Run `ujust dudley` to install the complete curated Dudley profile.
 The Fedora/RPM/DNF and libvirt host payload remain excluded.
 
-*Last updated: 2026-10-23*
+*Last updated: 2026-12-09*
 
 ## Architecture
 

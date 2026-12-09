@@ -44,6 +44,7 @@
         "devmode",
         "dudley",
         "dudley-dakota",
+        "dudley-docker-group",
         "install-default-apps",
         "install-jetbrains-toolbox",
         "install-opentabletdriver",

@@ -30,9 +30,11 @@ import "system.just"
 import "60-custom.just"
 EOF
 
-just --justfile "${TMP_DIR}/just/60-custom.just" --list > "${TMP_DIR}/just-list"
+just --justfile "${TMP_DIR}/just/00-entry.just" --list > "${TMP_DIR}/just-list"
 grep -Fq 'dudley' "${TMP_DIR}/just-list"
 grep -Fq 'dudley-dakota' "${TMP_DIR}/just-list"
+grep -Fq 'dudley-docker-group' "${TMP_DIR}/just-list"
+test "$(just --justfile "${TMP_DIR}/just/00-entry.just" dx-group)" = 'upstream-no-op'
 if grep -Fq 'configure-podman-docker' "${TMP_DIR}/just-list"; then
     echo 'FAIL: Dakota must not configure Podman as Docker' >&2
     exit 1
@@ -55,7 +57,8 @@ DUDLEY_UJUST_LOG="${TMP_DIR}/ujust.log" \
 DUDLEY_BREW_LOG="${TMP_DIR}/brew.log" \
 HOME="${TMP_DIR}/dakota-home" \
 PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
-    just --justfile "${TMP_DIR}/just/60-custom.just" dudley-dakota
+    just --justfile "${TMP_DIR}/just/60-custom.just" dudley-dakota \
+    > "${TMP_DIR}/dakota-output"
 if grep -Fxq 'bluefin-cli' "${TMP_DIR}/ujust.log"; then
     echo 'FAIL: Dakota setup must not invoke Bluefin CLI or terminal bling' >&2
     exit 1
@@ -63,6 +66,11 @@ fi
 test "$(cat "${TMP_DIR}/ujust.log")" = 'dudley'
 test "$(cat "${TMP_DIR}/dakota-home/.zshrc")" = '# Dakota user configuration'
 test ! -e "${TMP_DIR}/brew.log"
+grep -Fq "ujust dudley-docker-group" "${TMP_DIR}/dakota-output"
+if grep -Fq "ujust dx-group" "${TMP_DIR}/dakota-output"; then
+    echo 'FAIL: Dakota setup must not recommend the upstream no-op dx-group recipe' >&2
+    exit 1
+fi
 
 cat > "${TMP_DIR}/ujust-bin/gum" <<'EOF'
 #!/usr/bin/env bash
@@ -76,13 +84,41 @@ chmod +x "${TMP_DIR}/ujust-bin/gum" "${TMP_DIR}/ujust-bin/sudo"
 DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
 PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
     just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group
-grep -Fxq "/usr/sbin/usermod -aG docker $(id -un)" "${TMP_DIR}/sudo.log"
+grep -Fxq "usermod -aG docker $(id -un)" "${TMP_DIR}/sudo.log"
 rm "${TMP_DIR}/sudo.log"
 DUDLEY_GUM_STATUS=1 \
 DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
 PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
     just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group
 test ! -e "${TMP_DIR}/sudo.log"
+DUDLEY_GUM_STATUS=130 \
+DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
+PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
+    just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group
+test ! -e "${TMP_DIR}/sudo.log"
+
+DUDLEY_GUM_STATUS=42 \
+DUDLEY_SUDO_LOG="${TMP_DIR}/sudo.log" \
+PATH="${TMP_DIR}/ujust-bin:/usr/bin:/bin" \
+    just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group \
+    > "${TMP_DIR}/gum-failure-output" 2> "${TMP_DIR}/gum-failure-error" && {
+        echo 'FAIL: a gum confirmation error must fail the recipe' >&2
+        exit 1
+    }
+grep -Fq 'Docker group confirmation failed (gum exit 42).' "${TMP_DIR}/gum-failure-error"
+test ! -e "${TMP_DIR}/sudo.log"
+
+install -d "${TMP_DIR}/ujust-no-gum-bin"
+ln -s "$(command -v just)" "${TMP_DIR}/ujust-no-gum-bin/just"
+ln -s "$(command -v bash)" "${TMP_DIR}/ujust-no-gum-bin/bash"
+ln -s "$(command -v env)" "${TMP_DIR}/ujust-no-gum-bin/env"
+PATH="${TMP_DIR}/ujust-no-gum-bin" \
+    just --justfile "${TMP_DIR}/just/00-entry.just" dudley-docker-group \
+    > "${TMP_DIR}/gum-missing-output" 2> "${TMP_DIR}/gum-missing-error" && {
+        echo 'FAIL: a missing gum command must fail the recipe' >&2
+        exit 1
+    }
+grep -Fq 'gum is required to confirm Docker group enrollment.' "${TMP_DIR}/gum-missing-error"
 
 for contract in \
     'install-default-apps|dudley' \
@@ -398,7 +434,7 @@ assert not Path('iso/dakota.toml').exists(), (
 cards_workflow = yaml.safe_load(Path('.github/workflows/validate-cards.yml').read_text())
 cards_steps = cards_workflow['jobs']['validate']['steps']
 assert cards_steps[0]['uses'] == 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-assert cards_steps[1]['uses'] == 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
+assert cards_steps[1]['uses'] == 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
 renovate = json.loads(Path('.github/renovate.json5').read_text())
 assert any(
     any(re.search(pattern.strip('/'), 'Containerfile.dakota') for pattern in manager.get('managerFilePatterns', []))

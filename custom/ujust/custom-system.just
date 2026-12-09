@@ -29,7 +29,8 @@ benchmark:
     stress-ng --matrix 0 -t 1m --times
     popd > /dev/null
 
-# Configure docker and libvirt groups for development
+# Configure Docker and libvirt groups on Bluefin.
+# Dakota's dx-group is a no-op; use ujust dudley-docker-group there.
 [group('System')]
 configure-dev-groups:
     @ujust dx-group
