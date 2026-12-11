@@ -36,8 +36,8 @@
     },
     "dakota": {
       "accepted_base_refs": [
-        "ghcr.io/projectbluefin/dakota:stable@sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c",
-        "ghcr.io/projectbluefin/dakota-nvidia:stable@sha256:587f3ca08080c0612f363c541e179e73980b9158fc12947ede7dcacc5b98b336"
+        "ghcr.io/projectbluefin/dakota:stable@sha256:9092cb12ef8e134bb29b7a185dd4eb4f61299f5568d75d9c26457a9860a7d8d4",
+        "ghcr.io/projectbluefin/dakota-nvidia:stable@sha256:3ff5b8228163265ce25ff254721b486fdeb016aa16483d248bc78c160d558371"
       ],
       "required_ujust": [
         "benchmark",
