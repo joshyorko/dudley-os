@@ -5,18 +5,21 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-install -d "${TMP_DIR}/shared" "${TMP_DIR}/dudley"
-cat > "${TMP_DIR}/shared/60-custom.just" <<'EOF'
+install -d "${TMP_DIR}/just"
+cat > "${TMP_DIR}/just/60-custom.just" <<'EOF'
 import? "60-dudley.just"
 EOF
-cat > "${TMP_DIR}/dudley/60-dudley.just" <<'EOF'
+cat > "${TMP_DIR}/just/60-dudley.just" <<'EOF'
 dudley:
     @echo dudley
 EOF
 
+cat > "${TMP_DIR}/just/update.just" <<'EOF'
+update:
+    @echo upstream-composefs
+EOF
+
 "${ROOT_DIR}/build/install-dakota-just.sh" \
-    "${TMP_DIR}/shared" \
-    "${TMP_DIR}/dudley" \
     "${ROOT_DIR}/custom/ujust" \
     "${TMP_DIR}/just"
 
@@ -26,11 +29,14 @@ dx-group:
 EOF
 cat > "${TMP_DIR}/just/00-entry.just" <<'EOF'
 set allow-duplicate-recipes
+import "update.just"
 import "system.just"
 import "60-custom.just"
 EOF
 
 just --justfile "${TMP_DIR}/just/00-entry.just" --list > "${TMP_DIR}/just-list"
+just --justfile "${TMP_DIR}/just/00-entry.just" --show update > "${TMP_DIR}/update-recipe"
+grep -Fq upstream-composefs "${TMP_DIR}/update-recipe"
 grep -Fq 'dudley' "${TMP_DIR}/just-list"
 grep -Fq 'dudley-dakota' "${TMP_DIR}/just-list"
 grep -Fq 'dudley-docker-group' "${TMP_DIR}/just-list"

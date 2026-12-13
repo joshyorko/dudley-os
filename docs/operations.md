@@ -85,7 +85,8 @@ claims of validation by the image build:
 - Inspect the recipe imports and `ujust --show` output for unintended
   shadowing or missing recipes; test manual update and automatic update
   toggling, bootc, system/user Flatpaks and Homebrew.
-  The shared update override's Dakota Homebrew path is a known follow-up.
+  Check that `ujust --show update` retains upstream composefs handling and
+  `ujust --show toggle-updates` selects the automatic update timer.
 - Separately qualify boot, update and rollback on CPU and NVIDIA hardware
   before relying on Dakota as a daily driver.
 
