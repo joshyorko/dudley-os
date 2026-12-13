@@ -64,8 +64,6 @@ copy_executable \
     /ctx/custom/dakota/usr/share/ublue-os/user-setup.hooks.d/18-dudley-docker-engine.sh \
     /usr/share/ublue-os/user-setup.hooks.d/18-dudley-docker-engine.sh
 /ctx/build/install-dakota-just.sh \
-    /ctx/oci/dsb-common/system_files/shared/usr/share/ublue-os/just \
-    /ctx/oci/dsb-common/system_files/dudley/usr/share/ublue-os/just \
     /ctx/custom/ujust \
     /usr/share/ublue-os/just
 
