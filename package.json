@@ -15,7 +15,7 @@
     "test:status": "node --test tests/test-release-status.mjs tests/test-status-collector.mjs"
   },
   "devDependencies": {
-    "@fontsource/inter": "5.3.1",
+    "@fontsource/inter": "5.3.2",
     "@resvg/resvg-js": "2.6.2",
     "pngjs": "7.0.0",
     "satori": "0.65.0"
