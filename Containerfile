@@ -41,8 +41,8 @@ COPY build /build
 COPY contract /contract
 COPY custom /custom
 # Shared DSB organisation layer – product-agnostic configs consumed by all DSB images
-COPY --from=ghcr.io/joshyorko/dsb-common:latest@sha256:4304396241d866a3b09c9b66f2deb411ffcfa0bce87a5d20e471fcebf4322da8 /system_files/shared /oci/dsb-common/shared
-COPY --from=ghcr.io/joshyorko/dsb-common:latest@sha256:4304396241d866a3b09c9b66f2deb411ffcfa0bce87a5d20e471fcebf4322da8 /system_files/dudley /oci/dsb-common/dudley
+COPY --from=ghcr.io/joshyorko/dsb-common:latest@sha256:d993c6d083342854385509aefd64c991a6238ca08d20c72c9239f739465af1b0 /system_files/shared /oci/dsb-common/shared
+COPY --from=ghcr.io/joshyorko/dsb-common:latest@sha256:d993c6d083342854385509aefd64c991a6238ca08d20c72c9239f739465af1b0 /system_files/dudley /oci/dsb-common/dudley
 
 # Base Image - inherit Project Bluefin directly so Bluefin userland, shell, MOTD,
 # image metadata, and developer tooling stay internally consistent.
