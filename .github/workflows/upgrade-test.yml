@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   upgrade-test:
-    uses: projectbluefin/actions/.github/workflows/upgrade-test.yml@92445db63e79c0251cb9b8d299916248b2398450 # v1
+    uses: projectbluefin/actions/.github/workflows/upgrade-test.yml@5a7cb5789db482f0992a9b65cabd62ebd207ca1e # v1
     permissions:
       contents: read
       packages: write
