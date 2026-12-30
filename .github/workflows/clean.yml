@@ -13,7 +13,7 @@ jobs:
       packages: write
     steps:
       - name: Delete Images Older Than 90 Days
-        uses: projectbluefin/actions/bootc-build/ghcr-cleanup@83a75c6e08f88cd21f5109534130aa9e537b3afc # v1
+        uses: projectbluefin/actions/bootc-build/ghcr-cleanup@d30de6681b419e9af68bd7d033198963f6d9c2d3 # v1
         with:
           packages: dudley-os
           older-than: 30 days
